@@ -78,7 +78,15 @@ export default function BooksPage() {
       </div>
 
       {books.length === 0 ? (
-        <p className="text-zinc-500">No books yet. Add one!</p>
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <p className="text-zinc-500">No books yet.</p>
+          <Link
+            href="/books/new"
+            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          >
+            Add your first book
+          </Link>
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {books.map((book) => (
