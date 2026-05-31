@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 interface Book {
@@ -64,12 +65,20 @@ export default function BooksPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-12">
-      <h1 className="mb-8 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-        Book Tracker
-      </h1>
+      <div className="mb-8 flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+          Book Tracker
+        </h1>
+        <Link
+          href="/books/new"
+          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+          + Add a Book
+        </Link>
+      </div>
 
       {books.length === 0 ? (
-        <p className="text-zinc-500">No books yet. Add one from the API.</p>
+        <p className="text-zinc-500">No books yet. Add one!</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {books.map((book) => (
@@ -92,8 +101,14 @@ export default function BooksPage() {
 
               <p className="text-sm text-zinc-500 dark:text-zinc-400">{book.author}</p>
 
-              <div className="mt-auto pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <div className="mt-auto flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-zinc-800">
                 <StarRating rating={book.rating} />
+                <Link
+                  href={`/books/${book.id}`}
+                  className="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
+                >
+                  View Details →
+                </Link>
               </div>
             </div>
           ))}
