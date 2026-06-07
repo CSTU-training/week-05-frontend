@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Book Tracker Frontend
 
-## Getting Started
+Week 5 Lab — CSE 552 Fullstack Software Development in the Age of AI Agents
 
-First, run the development server:
+A Next.js frontend for tracking books and chatting with an AI book assistant powered by Claude.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Tech Stack
+
+- [Next.js](https://nextjs.org/) (App Router)
+- TypeScript
+- Tailwind CSS
+
+---
+
+## Setup
+
+### 1. Environment variables
+
+Create a `.env.local` file in the project root:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Make sure the backend API is running at that address before starting the frontend.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Install & run
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Pages
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Route         | Description                                      |
+|---------------|--------------------------------------------------|
+| `/`           | Home — book grid with status badges and ratings  |
+| `/books`      | Full book list with status filter                |
+| `/books/new`  | Add a new book                                   |
+| `/books/[id]` | Book detail — update status, rating, or delete   |
+| `/chat`       | AI chat assistant                                |
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## AI Chat Feature
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The `/chat` page connects to the backend AI endpoints and supports two modes:
+
+| Mode            | Backend endpoint  | Description                                      |
+|-----------------|-------------------|--------------------------------------------------|
+| Chat            | `/ai/chat`        | General book discussion                          |
+| Recommendations | `/ai/recommend`   | Personalized picks based on your reading history |
+
+### Style Presets
+
+Three system prompt presets can be toggled from the chat UI:
+
+| Preset     | Behaviour                                        |
+|------------|--------------------------------------------------|
+| Marcus     | Opinionated literature professor persona         |
+| Structured | Always formats responses as numbered book cards  |
+| Books Only | Redirects off-topic questions back to books      |
+
+Selecting a preset sends a custom `system_prompt` to the backend on each message. Clicking the active preset deselects it and restores the default assistant behaviour.
+
+---
+
+## Project Structure
+
+```text
+week-05-frontend/
+├── app/
+│   ├── layout.tsx          # Root layout with navigation
+│   ├── page.tsx            # Home page (book grid)
+│   ├── books/
+│   │   ├── page.tsx        # Book list
+│   │   ├── new/page.tsx    # Add book form
+│   │   └── [id]/page.tsx   # Book detail
+│   └── chat/
+│       └── page.tsx        # AI chat UI
+├── .env.local              # NEXT_PUBLIC_API_URL (not committed)
+└── tailwind.config.ts
+```
+
+---
+
+## Notes
+
+- Each chat mode maintains its own independent conversation history — switching tabs preserves context.
+- The `Recommendations` mode works best after adding a few books and marking some as **Read** or **Reading** — the backend injects those into Claude's system prompt.
