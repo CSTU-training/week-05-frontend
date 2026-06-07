@@ -5,6 +5,29 @@ import { useEffect, useRef, useState } from 'react'
 type Mode = 'chat' | 'recommendations'
 type Message = { role: 'user' | 'assistant'; content: string }
 
+const PRESETS = [
+  {
+    id: 'marcus',
+    label: 'Marcus',
+    description: 'Opinionated professor',
+    prompt: `You are Marcus, a passionate and opinionated literature professor who has strong views about books. You're enthusiastic and sometimes dramatic.`,
+  },
+  {
+    id: 'structured',
+    label: 'Structured',
+    description: 'Formatted output',
+    prompt: `When recommending books, always format your response as:\n**Title** by Author\nWhy: One sentence on why they'd like it.\n\nGive exactly 3 recommendations unless asked for a different number.`,
+  },
+  {
+    id: 'focused',
+    label: 'Books Only',
+    description: 'Stay on topic',
+    prompt: `You are a book assistant. You ONLY discuss books and reading. If asked about anything else, politely redirect back to books.`,
+  },
+] as const
+
+type PresetId = (typeof PRESETS)[number]['id']
+
 export default function ChatPage() {
   const [mode, setMode] = useState<Mode>('chat')
   const [allMessages, setAllMessages] = useState<Record<Mode, Message[]>>({ chat: [], recommendations: [] })
@@ -14,6 +37,7 @@ export default function ChatPage() {
       ...prev,
       [mode]: typeof updater === 'function' ? updater(prev[mode]) : updater,
     }))
+  const [preset, setPreset] = useState<PresetId | null>(null)
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -26,6 +50,10 @@ export default function ChatPage() {
   function switchMode(next: Mode) {
     if (next === mode) return
     setMode(next)
+  }
+
+  function togglePreset(id: PresetId) {
+    setPreset(prev => (prev === id ? null : id))
   }
 
   async function send() {
@@ -41,10 +69,11 @@ export default function ChatPage() {
 
     try {
       const path = mode === 'chat' ? '/ai/chat' : '/ai/recommend'
+      const systemPrompt = PRESETS.find(p => p.id === preset)?.prompt ?? null
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, conversation_history: messages }),
+        body: JSON.stringify({ message: text, conversation_history: messages, system_prompt: systemPrompt }),
       })
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
       const data = await res.json()
@@ -88,6 +117,32 @@ export default function ChatPage() {
               {m === 'chat' ? 'Chat' : 'Recommendations'}
             </button>
           ))}
+        </div>
+
+        {/* Persona presets */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-zinc-400 shrink-0">Style:</span>
+          <div className="flex gap-2 flex-wrap">
+            {PRESETS.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => togglePreset(p.id)}
+                title={p.description}
+                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  preset === p.id
+                    ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                    : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300 hover:text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+            {preset && (
+              <span className="self-center text-xs text-zinc-400 italic">
+                {PRESETS.find(p => p.id === preset)?.description}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Message list */}
