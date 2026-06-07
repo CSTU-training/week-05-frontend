@@ -49,6 +49,12 @@ export default function RootLayout({
             >
               Add Book
             </Link>
+            <Link
+              href="/chat"
+              className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+            >
+              AI Chat
+            </Link>
           </div>
         </nav>
         {children}
